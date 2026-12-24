@@ -1,4 +1,6 @@
-const firebaseConfig = {
+// Configuración del proyecto de Firebase "vacaciones-e787a".
+// Estos valores no son secretos: la seguridad la dan las reglas de Firestore (firestore.rules).
+export const firebaseConfig = {
   apiKey: "AIzaSyACeDingHy0K_K1tfnXIuMsMytl8WFgUnE",
   authDomain: "vacaciones-e787a.firebaseapp.com",
   projectId: "vacaciones-e787a",
