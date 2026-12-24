@@ -1,0 +1,21 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Puede usar la app quien ingresó con Google (correo verificado) Y figura en la colección "usuarios"
+    // (un documento por persona, cuyo ID es su correo en minúsculas).
+    function autorizado() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/usuarios/$(request.auth.token.email.lower()));
+    }
+
+    // Datos de la app: los usuarios autorizados pueden leer, cargar, editar y borrar.
+    match /personas/{id}    { allow read, write: if autorizado(); }
+    match /vacaciones/{id}  { allow read, write: if autorizado(); }
+    match /feriados/{id}    { allow read, write: if autorizado(); }
+
+    // La lista de usuarios autorizados solo se administra desde la consola de Firebase.
+    match /usuarios/{email} { allow read, write: if false; }
+  }
+}

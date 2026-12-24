@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vacaciones del personal</title>
+<style>
+:root{
+  --bg:#f4f5f8; --card:#fff; --ink:#1c2233; --muted:#667089; --line:#e2e5ee;
+  --accent:#2f5bea; --accent-d:#2447c0; --weekend:#eceef4; --holiday:#fde5cc; --holiday-ink:#a14e0c;
+  --ok:#1f9d63; --warn:#c0392b; --radius:12px;
+}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:16px 24px;background:var(--card);border-bottom:1px solid var(--line)}
+header.top h1{margin:0;font-size:20px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+button,.btn{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);padding:7px 12px;border-radius:8px}
+button:hover,.btn:hover{background:#f1f3f9}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+button.primary:hover{background:var(--accent-d)}
+button.danger{color:var(--warn)}
+button.icon{padding:2px 8px;line-height:1.3}
+textarea{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);width:100%;resize:vertical}
+textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+input,select{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);width:100%}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+label{display:block;font-size:12px;color:var(--muted);margin:10px 0 3px}
+.layout{display:grid;grid-template-columns:330px minmax(0,1fr);gap:18px;padding:18px 24px;align-items:start}
+@media(max-width:980px){.layout{grid-template-columns:1fr;padding:14px}}
+.col{display:flex;flex-direction:column;gap:18px;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.card h2{margin:0 0 10px;font-size:15px}
+.card h2 small{font-weight:400;color:var(--muted)}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}
+.row>button{flex:none}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+ul.list{list-style:none;margin:10px 0 0;padding:0;max-height:260px;overflow:auto}
+ul.list li{display:flex;align-items:center;gap:8px;padding:6px 2px;border-bottom:1px solid var(--line)}
+ul.list li:last-child{border-bottom:0}
+ul.list .grow{flex:1;min-width:0}
+ul.list .sub{color:var(--muted);font-size:12px}
+.tot{display:flex;align-items:center;gap:4px;margin:0;font-size:12px;color:var(--muted);flex:none}
+.tot input{width:58px;padding:4px 6px}
+.addp{flex-wrap:wrap}.addp #pName{flex:1 1 100%}.addp #pDays{flex:1}
+.bal{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px;text-align:center}
+.bal div{border:1px solid var(--line);border-radius:8px;padding:6px 4px}
+.bal b{display:block;font-size:18px}.bal span{font-size:11px;color:var(--muted)}
+.bal .rem b{color:var(--ok)}.bal .rem.neg b{color:var(--warn)}
+.pbar{height:8px;border-radius:5px;background:var(--weekend);overflow:hidden;min-width:90px}
+.pbar i{display:block;height:100%;background:#f0883e}
+table.data td.n,table.data th.n{text-align:center}
+table.data tfoot td{font-weight:700;border-top:2px solid var(--line)}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;display:inline-block}
+.preview{margin-top:12px;padding:10px 12px;border-radius:10px;background:#f1f5ff;border:1px solid #d7e1ff;font-size:13px}
+.preview b{font-weight:600}
+.preview.err{background:#fdeeee;border-color:#f3c9c5;color:var(--warn)}
+.preview.note{margin-top:6px;background:#fff7e6;border-color:#f5deaa;color:#8a5b00}
+.empty{color:var(--muted);padding:14px 0;text-align:center}
+.hint{color:var(--muted);font-size:12px;margin:6px 0 0}
+
+/* indicadores */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.tile{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.tile .n{font-size:26px;font-weight:700;line-height:1.1}
+.tile .l{font-size:12px;color:var(--muted)}
+.tile.vac .n{color:#d2691e}.tile.free .n{color:var(--ok)}
+.bar{display:flex;height:16px;border-radius:8px;overflow:hidden;background:var(--weekend);margin-top:14px}
+.bar .b-vac{background:#f0883e}.bar .b-free{background:#4cc38a}
+.bar-legend{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:99px;background:#f1f3f9;font-size:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}
+@media(max-width:700px){.two{grid-template-columns:1fr}}
+.two h3{margin:0;font-size:12px;color:var(--muted);font-weight:600}
+
+/* línea de tiempo */
+.scroll{overflow:auto;border:1px solid var(--line);border-radius:10px;max-height:70vh}
+table.tl{border-collapse:separate;border-spacing:0;font-size:12px}
+table.tl th,table.tl td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);text-align:center;padding:0}
+table.tl td,table.tl th.d{min-width:27px;width:27px;height:28px}
+table.tl th.name{position:sticky;left:0;z-index:2;background:#fff;text-align:left;padding:0 10px;min-width:170px;max-width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500;border-right:2px solid #cfd4e2}
+table.tl thead th{background:#fafbfd;font-weight:600;position:sticky;top:0;z-index:1}
+table.tl thead tr.r2 th{top:26px}
+table.tl thead tr.r3 th{top:50px}
+table.tl thead th.name{z-index:3}
+table.tl th.mes{height:26px;text-align:left;padding-left:8px;font-size:12px}
+table.tl th.d{cursor:pointer;font-weight:500}
+table.tl th.d:hover{background:#e8ecfa}
+table.tl .we{background:var(--weekend)}
+table.tl th.we{background:#e4e7ef}
+table.tl .hol{background:var(--holiday)}
+table.tl th.hol{background:#f9d4ae;color:var(--holiday-ink);font-weight:700}
+table.tl .today{box-shadow:inset 0 -3px 0 var(--accent)}
+table.tl td.ret{font-size:11px;color:var(--muted)}
+table.tl tr.sum td,table.tr.sum th{font-weight:600}
+table.tl tr.sum td{background:#fafbfd}
+table.tl tr.sum th.name{background:#fafbfd}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);margin:0 0 10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:14px;height:14px;border-radius:3px;display:inline-block;border:1px solid rgba(0,0,0,.1)}
+
+/* calendario */
+.months{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px}
+.month h3{margin:0 0 6px;font-size:14px;text-transform:capitalize}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.cal .dh{text-align:center;font-size:11px;color:var(--muted);padding:2px 0}
+.cal .c{min-height:58px;border:1px solid var(--line);border-radius:6px;padding:3px 4px;background:#fff;position:relative;overflow:hidden}
+.cal .c.blank{border:0;background:none}
+.cal .c.we{background:var(--weekend)}
+.cal .c.hol{background:var(--holiday)}
+.cal .c.out{opacity:.45}
+.cal .c.today{outline:2px solid var(--accent)}
+.cal .num{font-size:11px;font-weight:600;cursor:pointer;display:inline-block;padding:0 3px;border-radius:4px}
+.cal .num:hover{background:rgba(47,91,234,.15)}
+.cal .hn{font-size:9.5px;color:var(--holiday-ink);line-height:1.1;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal .dots{display:flex;flex-wrap:wrap;gap:2px;margin-top:2px}
+.cal .dots i{width:9px;height:9px;border-radius:50%;display:block}
+.cal .cnt{position:absolute;right:3px;top:2px;font-size:10px;color:var(--muted)}
+
+table.data{width:100%;border-collapse:collapse}
+table.data th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line)}
+table.data td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tablewrap{overflow:auto}
+nav.tabs{display:flex;gap:2px;flex-wrap:wrap;padding:0 24px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+nav.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:12px 16px;font-weight:600;color:var(--muted)}
+nav.tabs button:hover{background:#f1f3f9}
+nav.tabs button.on{color:var(--accent);border-bottom-color:var(--accent)}
+.auth{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+.auth[hidden]{display:none}
+.authbox{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:28px 32px;max-width:440px;text-align:center}
+.authbox h2{margin:0 0 12px}
+.authbox p{margin:0 0 16px;color:var(--muted);white-space:pre-line}
+.authbox button{padding:10px 20px}
+.panel{display:none}.panel.active{display:block}
+.pw{padding:18px 24px}
+.top2{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+@media(max-width:980px){.top2{grid-template-columns:1fr}}
+@media(max-width:980px){.pw{padding:14px}nav.tabs{padding:0 8px}nav.tabs button{padding:10px 10px}}
+.rbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:10px 16px}
+.rbar .sp{flex:1}
+#holList{max-height:none}
+#peopleList{max-height:340px}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.hd h2{margin:0}
+.month{break-inside:avoid}
+
+/* impresión / PDF */
+#printRoot{display:none}
+body.printing{background:#fff}
+body.printing>*:not(#printRoot){display:none!important}
+body.printing #printRoot{display:block}
+#printRoot .ph{margin-bottom:8px}
+#printRoot .ph h1{font-size:18px;margin:0}
+#printRoot .ph .meta{color:#444;font-size:12px;margin-top:2px}
+#printRoot .pl{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11px;margin-top:6px}
+#printRoot .pl span{display:inline-flex;align-items:center;gap:5px}
+#printRoot .pwrap{overflow:visible}
+#printRoot .pcontent{transform-origin:0 0;width:max-content}
+#printRoot table.tl th{position:static!important}
+#printRoot table.tl tr,#printRoot table.data tr{break-inside:avoid}
+#printRoot table.data{font-size:13px}
+#printRoot table.data td:first-child{white-space:nowrap}
+#printRoot .months{gap:16px}
+#printRoot .today{box-shadow:none!important;outline:none!important}
+@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>🏖️ Vacaciones del personal <small style="font-size:12px;font-weight:600;color:var(--muted);background:#eef1f8;border-radius:99px;padding:2px 9px;vertical-align:middle">Versión 11 · web</small></h1>
+  <div class="tools">
+    <span id="syncStatus" class="hint" style="margin:0 4px"></span>
+    <span class="chip" id="userEmail" title="Cuenta con la que ingresaste"></span>
+    <button id="btnLogout">Salir</button>
+    <button data-excel>📊 Generar Excel</button>
+    <button id="btnExport">Exportar copia (.json)</button>
+    <label class="btn" style="margin:0;color:var(--ink);font-size:14px">Importar<input id="fileImport" type="file" accept="application/json" hidden></label>
+    <button id="btnClear" class="danger">Borrar todo</button>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Secciones">
+  <button role="tab" data-tab="personal">👥 Personal y vacaciones</button>
+  <button role="tab" data-tab="feriados">🎌 Feriados</button>
+  <button role="tab" data-tab="periodo">📈 Período y resumen</button>
+  <button role="tab" data-tab="timeline">🗓️ Línea de tiempo</button>
+  <button role="tab" data-tab="calendario">📅 Calendario</button>
+</nav>
+
+<main>
+  <section class="panel" id="tab-personal">
+    <div class="col pw">
+      <div class="top2">
+    <section class="card">
+      <h2>Personal</h2>
+      <form id="fPerson" class="row addp">
+        <input id="pName" placeholder="Nombre y apellido" required autocomplete="off">
+        <input id="pDays" type="number" min="0" max="365" value="14" placeholder="Días vac." title="Días de vacaciones que le corresponden" required>
+        <button class="primary">Agregar</button>
+      </form>
+      <p class="hint">Indicá los días de vacaciones que le corresponden a cada persona (se pueden editar en la lista).</p>
+      <ul class="list" id="peopleList"></ul>
+    </section>
+
+    <section class="card">
+      <h2 id="vTitle">Cargar vacaciones</h2>
+      <form id="fVac">
+        <label for="vPerson">Persona</label>
+        <select id="vPerson" required></select>
+        <div class="grid2">
+          <div><label for="vStart">Fecha de inicio</label><input type="date" id="vStart" required></div>
+          <div><label for="vDays">Días hábiles</label><input type="number" id="vDays" min="1" max="365" value="10" required></div>
+        </div>
+        <label for="vNotes">Notas o aclaraciones (opcional)</label>
+        <textarea id="vNotes" rows="2" maxlength="500" placeholder="Ej.: pendiente de aprobación, incluye día de estudio, cubre Juan..."></textarea>
+        <div id="vPreview"></div>
+        <div class="row" style="margin-top:12px">
+          <button class="primary" id="vSave">Guardar vacaciones</button>
+          <button type="button" id="vCancel" hidden>Cancelar</button>
+        </div>
+      </form>
+      <p class="hint">Solo cuentan los días hábiles: se saltean sábados, domingos y feriados.</p>
+    </section>
+      </div>
+    <section class="card">
+      <div class="hd"><h2>Vacaciones cargadas</h2><button data-print="vacations">Generar PDF</button></div>
+      <div class="tablewrap" id="vacTable"></div>
+    </section>
+    </div>
+  </section>
+
+  <section class="panel" id="tab-feriados">
+    <div class="col pw" style="max-width:760px">
+    <section class="card">
+      <h2>Feriados</h2>
+      <form id="fHol">
+        <div class="grid2">
+          <div><label for="hDate">Fecha</label><input type="date" id="hDate" required></div>
+          <div><label for="hName">Nombre (opcional)</label><input id="hName" placeholder="Feriado" autocomplete="off"></div>
+        </div>
+        <button class="primary" style="margin-top:10px;width:100%">Marcar como feriado</button>
+      </form>
+      <p class="hint">También podés hacer clic en el número de un día en el calendario o en la línea de tiempo para marcarlo o desmarcarlo.</p>
+      <ul class="list" id="holList"></ul>
+    </section>
+    </div>
+  </section>
+
+  <section class="panel" id="tab-periodo">
+    <div class="col pw">
+    <section class="card">
+      <h2>Período a analizar</h2>
+      <div class="row" style="flex-wrap:wrap">
+        <button id="mPrev">‹ Mes anterior</button>
+        <button id="mNow">Mes actual</button>
+        <button id="mNext">Mes siguiente ›</button>
+        <button id="mYear">Año completo</button>
+      </div>
+      <div class="grid2" style="max-width:420px">
+        <div><label for="rFrom">Desde</label><input type="date" id="rFrom"></div>
+        <div><label for="rTo">Hasta</label><input type="date" id="rTo"></div>
+      </div>
+      <div id="rMsg" class="hint"></div>
+      <div id="indicators"></div>
+    </section>
+
+    <section class="card">
+      <div class="hd"><h2>Resumen del personal <small>— días de vacaciones disponibles</small></h2><button data-print="balance">Generar PDF</button></div>
+      <div class="tablewrap" id="balanceTable"></div>
+    </section>
+    </div>
+  </section>
+
+  <section class="panel" id="tab-timeline">
+    <div class="col pw">
+    <div class="rbar"><span>Período: <b class="rangeTxt"></b></span><span class="sp"></span><button data-mnav="prev" title="Mes anterior">‹ Mes anterior</button><button data-mnav="next" title="Mes siguiente">Mes siguiente ›</button><button data-gotab="periodo">Cambiar período</button></div>
+    <section class="card">
+      <div class="hd"><h2>Todo el personal <small>— línea de tiempo del período</small></h2><div class="row" style="flex:none"><button data-excel>Generar Excel</button><button data-print="timeline">Generar PDF</button></div></div>
+      <div class="legend">
+        <span><i class="sw" style="background:#4c7cf0"></i> Día de vacaciones (color propio de cada persona)</span>
+        <span><i class="sw" style="background:color-mix(in srgb,#4c7cf0 30%,white)"></i> Fin de semana / feriado dentro de sus vacaciones</span>
+        <span><i class="sw" style="background:var(--weekend)"></i> Fin de semana</span>
+        <span><i class="sw" style="background:var(--holiday)"></i> Feriado</span>
+        <span>↩ Día de retorno</span>
+      </div>
+      <div class="scroll" id="timeline"></div>
+    </section>
+    </div>
+  </section>
+
+  <section class="panel" id="tab-calendario">
+    <div class="col pw">
+    <div class="rbar"><span>Período: <b class="rangeTxt"></b></span><span class="sp"></span><button data-mnav="prev" title="Mes anterior">‹ Mes anterior</button><button data-mnav="next" title="Mes siguiente">Mes siguiente ›</button><button data-gotab="periodo">Cambiar período</button></div>
+    <section class="card">
+      <div class="hd"><h2>Calendario</h2><button data-print="calendar">Generar PDF</button></div>
+      <div class="months" id="calendar"></div>
+    </section>
+    </div>
+  </section>
+</main>
+<div id="printRoot"></div>
+
+<div id="auth" class="auth">
+  <div class="authbox">
+    <h2>🏖️ Vacaciones del personal</h2>
+    <p id="authMsg">Cargando…</p>
+    <button id="btnLogin" class="primary" hidden>Ingresar con Google</button>
+    <button id="btnLogout2" hidden>Salir</button>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, collection, doc, onSnapshot, writeBatch } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { firebaseConfig } from "./firebase-config.js";
+
+/* ---------- Estado (los datos viven en Firestore; ver sincronización al final) ---------- */
+let S = {people:[], vacations:[], holidays:{}};
+function save(){ queueSync(); }   // cada cambio local se envía a la nube
+const uid = () => Math.random().toString(36).slice(2,9);
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- Fechas (texto AAAA-MM-DD) ---------- */
+const pad = n => String(n).padStart(2,"0");
+const toD = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y,m-1,d,12); };
+const toS = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const addDays = (s,n) => { const d = toD(s); d.setDate(d.getDate()+n); return toS(d); };
+const diffDays = (a,b) => Math.round((toD(b)-toD(a))/864e5);
+const isWE = s => { const w = toD(s).getDay(); return w===0 || w===6; };
+const isHol = s => Object.prototype.hasOwnProperty.call(S.holidays, s);
+const isBiz = s => !isWE(s) && !isHol(s);
+const DOW = ["dom","lun","mar","mié","jue","vie","sáb"];
+const DOWL = ["D","L","M","M","J","V","S"];
+const MES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const fmt = s => { const d = toD(s); return `${DOW[d.getDay()]} ${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`; };
+const TODAY = toS(new Date());
+
+function listDates(from,to){ const out=[]; let d=from,g=0; while(d<=to && g<800){ out.push(d); d=addDays(d,1); g++; } return out; }
+
+/* ---------- Cálculo de vacaciones ---------- */
+// n días hábiles contados desde "start" (si start no es hábil, arranca el primer día hábil siguiente).
+function calc(start,n){
+  n = parseInt(n,10);
+  if(!start || !(n>=1)) return null;
+  const days=[]; let cur=start, g=0;
+  while(days.length<n && g<5000){ if(isBiz(cur)) days.push(cur); cur=addDays(cur,1); g++; }
+  if(days.length<n) return null;
+  const end = days[days.length-1];
+  let ret = addDays(end,1); g=0;
+  while(!isBiz(ret) && g<400){ ret=addDays(ret,1); g++; }
+  return {days, first:days[0], end, ret};
+}
+
+function build(){
+  const onDay={}, cell={}, calcs={};
+  S.people.forEach(p => cell[p.id]={});
+  S.vacations.forEach(v=>{
+    const c = calc(v.start,v.days);
+    if(!c || !cell[v.personId]) return;
+    calcs[v.id]=c;
+    const set = new Set(c.days);
+    for(let d=c.first; d<=c.end; d=addDays(d,1)){
+      if(set.has(d)){ cell[v.personId][d]="v"; (onDay[d] ||= {})[v.personId]=true; }
+      else cell[v.personId][d] = cell[v.personId][d] || "s";
+    }
+    if(!cell[v.personId][c.ret]) cell[v.personId][c.ret]="r";
+  });
+  return {onDay, cell, calcs};
+}
+
+/* ---------- Período ---------- */
+let R = monthRange(TODAY);
+function monthRange(s){ const d=toD(s); return {from:toS(new Date(d.getFullYear(),d.getMonth(),1,12)), to:toS(new Date(d.getFullYear(),d.getMonth()+1,0,12))}; }
+
+/* ---------- Render ---------- */
+let editingId = null;
+function renderAll(){
+  const ctx = build();
+  renderPeople(ctx); renderVacForm(); renderBalance(); renderHolidays(); renderRange();
+  renderIndicators(ctx); renderTimeline(ctx); renderCalendar(ctx); renderVacTable(ctx);
+}
+
+function personById(id){ return S.people.find(p=>p.id===id); }
+const totalOf = p => (p && p.total!=null && p.total!=="" && !isNaN(+p.total)) ? +p.total : null;
+const usedBy = (pid,excludeId) => S.vacations.filter(v=>v.personId===pid && v.id!==excludeId).reduce((a,v)=>a+(+v.days||0),0);
+
+function renderPeople(ctx){
+  $("peopleList").innerHTML = S.people.length ? S.people.map(p=>{
+    const t=totalOf(p), u=usedBy(p.id);
+    return `
+    <li><span class="dot" style="background:${p.color}"></span>
+      <div class="grow"><div>${esc(p.name)}</div><div class="sub">${u} tomados${t==null?" · total sin definir":` · quedan <b>${t-u}</b>`}</div></div>
+      <label class="tot" title="Días de vacaciones que le corresponden"><input type="number" min="0" max="365" value="${t==null?"":t}" placeholder="—" data-total="${p.id}"> días</label>
+      <button class="icon danger" data-delp="${p.id}" title="Eliminar persona">✕</button></li>`; }).join("")
+    : `<li class="empty">Todavía no cargaste personal.</li>`;
+  const sel = $("vPerson"), prev = sel.value;
+  sel.innerHTML = S.people.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("");
+  if(prev && personById(prev)) sel.value = prev;
+}
+
+function renderBalance(){
+  if(!S.people.length){ $("balanceTable").innerHTML=`<div class="empty">Agregá personal para ver el resumen.</div>`; return; }
+  let T=0,U=0,D=0;
+  const rows=S.people.map(p=>{
+    const t=totalOf(p), u=usedBy(p.id), rem=t==null?null:t-u;
+    if(t!=null){ T+=t; U+=u; D+=rem; } else U+=u;
+    const pct=t?Math.min(100,u/t*100):0;
+    return `<tr><td><i class="dot" style="background:${p.color};margin-right:7px"></i>${esc(p.name)}</td>
+      <td class="n">${t==null?"—":t}</td><td class="n">${u}</td>
+      <td class="n"><b style="color:${rem==null?"inherit":rem<0?"var(--warn)":rem===0?"var(--muted)":"var(--ok)"}">${rem==null?"—":rem}</b></td>
+      <td><div class="pbar" title="${Math.round(pct)}% consumido"><i style="width:${pct}%"></i></div></td></tr>`; }).join("");
+  $("balanceTable").innerHTML=`<table class="data"><thead><tr><th>Persona</th><th class="n">Días que le corresponden</th><th class="n">Días tomados</th><th class="n">Días disponibles</th><th>Consumo</th></tr></thead><tbody>${rows}</tbody>
+    <tfoot><tr><td>Total</td><td class="n">${T}</td><td class="n">${U}</td><td class="n">${D}</td><td></td></tr></tfoot></table>`;
+}
+
+function renderHolidays(){
+  const keys = Object.keys(S.holidays).sort();
+  $("holList").innerHTML = keys.length ? keys.map(k=>`
+    <li><span class="dot" style="background:#f0a560"></span>
+    <div class="grow"><div>${esc(S.holidays[k])}</div><div class="sub">${fmt(k)}</div></div>
+    <button class="icon danger" data-delh="${k}" title="Quitar feriado">✕</button></li>`).join("")
+    : `<li class="empty">No hay feriados marcados.</li>`;
+}
+
+function renderRange(){
+  $("rFrom").value=R.from; $("rTo").value=R.to;
+  document.querySelectorAll(".rangeTxt").forEach(e=>{ e.textContent=`${fmt(R.from)} al ${fmt(R.to)}`; });
+  const n = diffDays(R.from,R.to)+1;
+  $("rMsg").textContent = n>400 ? "El período es muy largo: se muestran solo los primeros 400 días." : "";
+}
+
+function renderVacForm(){
+  const person=$("vPerson").value, start=$("vStart").value, days=$("vDays").value;
+  const box=$("vPreview"), save=$("vSave");
+  $("vTitle").textContent = editingId ? "Editar vacaciones" : "Cargar vacaciones";
+  save.textContent = editingId ? "Actualizar vacaciones" : "Guardar vacaciones";
+  $("vCancel").hidden = !editingId;
+  if(!S.people.length){ box.innerHTML=`<div class="preview err">Primero agregá al menos una persona.</div>`; save.disabled=true; return; }
+  const pp=personById(person), tt=totalOf(pp), uu=usedBy(person,editingId), rem=tt==null?null:tt-uu, nn=parseInt(days,10);
+  const after = (rem!=null && nn>=1) ? rem-nn : null;
+  const bal = tt==null ? `<div class="preview note" style="margin-top:12px">${pp?esc(pp.name):"Esta persona"} no tiene definidos sus días de vacaciones. Cargalos en la lista de personal.</div>`
+    : `<div class="bal"><div><b>${tt}</b><span>Le corresponden</span></div><div><b>${uu}</b><span>Ya tomados</span></div><div class="rem${rem<0?" neg":""}"><b>${rem}</b><span>Disponibles</span></div></div>`
+      + (after!=null ? `<div class="preview ${after<0?"err":""}" style="margin-top:8px">Con esta carga (${nn} días) le quedarían <b>${after}</b> día/s.${after<0?" Excede los días disponibles.":""}</div>` : "");
+  const over = after!=null && after<0;
+  const c = calc(start,days);
+  if(!c){ box.innerHTML=bal+`<div class="preview">Elegí fecha de inicio y cantidad de días para ver el fin y el día de retorno.</div>`; save.disabled=true; return; }
+  const corridos = diffDays(c.first,c.end)+1;
+  let html = `<div class="preview">
+    <div>Primer día de vacaciones: <b>${fmt(c.first)}</b></div>
+    <div>Finalización: <b>${fmt(c.end)}</b></div>
+    <div>Día de retorno: <b>${fmt(c.ret)}</b></div>
+    <div style="color:var(--muted);margin-top:4px">${c.days.length} días hábiles · ${corridos} días corridos (${corridos-c.days.length} de fin de semana/feriado no descontados)</div></div>`;
+  if(c.first!==start) html += `<div class="preview note">El ${fmt(start)} no es día hábil: el conteo arranca el ${fmt(c.first)}.</div>`;
+  const mine = new Set(); S.vacations.filter(v=>v.personId===person && v.id!==editingId).forEach(v=>{ const k=calc(v.start,v.days); if(k) k.days.forEach(d=>mine.add(d)); });
+  const clash = c.days.filter(d=>mine.has(d));
+  if(clash.length) html += `<div class="preview err" style="margin-top:6px">Se superpone con otras vacaciones de esta persona (${clash.length} día/s, desde ${fmt(clash[0])}).</div>`;
+  save.disabled = over || clash.length>0;
+  box.innerHTML = bal + html;
+}
+
+function renderIndicators(ctx){
+  const dates = listDates(R.from, R.to).slice(0,400);
+  const total = S.people.length;
+  const bizDates = dates.filter(isBiz);
+  const days = {}; // por persona: días de vacaciones en el período
+  S.people.forEach(p=>days[p.id]=0);
+  let peak=0, peakDate=null;
+  dates.forEach(d=>{
+    const ids = Object.keys(ctx.onDay[d]||{});
+    ids.forEach(id=>{ if(id in days) days[id]++; });
+    if(ids.length>peak){ peak=ids.length; peakDate=d; }
+  });
+  const vac = S.people.filter(p=>days[p.id]>0), free = S.people.filter(p=>days[p.id]===0);
+  const pct = total ? Math.round(vac.length/total*100) : 0;
+  const chips = (arr,showDays) => arr.length ? `<div class="chips">${arr.map(p=>`<span class="chip"><i class="dot" style="background:${p.color};width:9px;height:9px"></i>${esc(p.name)}${showDays?` · ${days[p.id]} d`:""}</span>`).join("")}</div>` : `<div class="hint">—</div>`;
+  $("indicators").innerHTML = total ? `
+    <div class="tiles">
+      <div class="tile"><div class="n">${total}</div><div class="l">Personas en total</div></div>
+      <div class="tile vac"><div class="n">${vac.length}</div><div class="l">De vacaciones en el período</div></div>
+      <div class="tile free"><div class="n">${free.length}</div><div class="l">Sin vacaciones en el período</div></div>
+      <div class="tile"><div class="n">${peak}</div><div class="l">Máximo de ausentes el mismo día${peakDate?` (${fmt(peakDate)})`:""}</div></div>
+    </div>
+    <div class="bar" title="${pct}% del personal toma vacaciones en el período">
+      <div class="b-vac" style="width:${total?vac.length/total*100:0}%"></div><div class="b-free" style="width:${total?free.length/total*100:0}%"></div></div>
+    <div class="bar-legend"><span>🟠 ${vac.length} de vacaciones (${pct}%)</span><span>🟢 ${free.length} sin vacaciones (${100-pct}%)</span></div>
+    <div class="two"><div><h3>De vacaciones en el período</h3>${chips(vac,true)}</div><div><h3>Sin vacaciones en el período</h3>${chips(free,false)}</div></div>
+    <p class="hint">El período tiene ${dates.length} días corridos, de los cuales ${bizDates.length} son hábiles. “De vacaciones” = al menos un día de vacaciones dentro del período.</p>`
+    : `<div class="empty">Agregá personal para ver los indicadores.</div>`;
+}
+
+function renderTimeline(ctx){
+  const dates = listDates(R.from,R.to).slice(0,400);
+  if(!S.people.length){ $("timeline").innerHTML=`<div class="empty">Agregá personal para ver la línea de tiempo.</div>`; return; }
+  // encabezado de meses
+  const groups=[]; dates.forEach(d=>{ const k=d.slice(0,7); const last=groups[groups.length-1]; if(last && last.k===k) last.n++; else groups.push({k,n:1}); });
+  const cls = d => (isHol(d)?"hol":isWE(d)?"we":"") + (d===TODAY?" today":"");
+  let h = `<table class="tl"><thead>
+    <tr class="r1"><th class="name" rowspan="3">Persona</th>${groups.map(g=>{const [y,m]=g.k.split("-");return `<th class="mes" colspan="${g.n}">${MES[+m-1]} ${y}</th>`;}).join("")}</tr>
+    <tr class="r2">${dates.map(d=>`<th class="d ${cls(d)}" data-hol="${d}" title="${fmt(d)}${isHol(d)?" — "+esc(S.holidays[d]):""} (clic para marcar/desmarcar feriado)">${+d.slice(8)}</th>`).join("")}</tr>
+    <tr class="r3">${dates.map(d=>`<th class="d ${cls(d)}" style="cursor:default">${DOWL[toD(d).getDay()]}</th>`).join("")}</tr>
+    </thead><tbody>`;
+  S.people.forEach(p=>{
+    h += `<tr><th class="name" title="${esc(p.name)}"><i class="dot" style="background:${p.color};margin-right:7px"></i>${esc(p.name)}</th>`;
+    dates.forEach(d=>{
+      const t = ctx.cell[p.id][d]; const base = cls(d);
+      if(t==="v") h += `<td class="${base}" style="background:${p.color}" title="${esc(p.name)} — vacaciones ${fmt(d)}"></td>`;
+      else if(t==="s") h += `<td class="${base}" style="background:color-mix(in srgb,${p.color} 30%,white)" title="${esc(p.name)} — dentro de sus vacaciones (${fmt(d)})"></td>`;
+      else if(t==="r") h += `<td class="${base} ret" title="${esc(p.name)} retorna el ${fmt(d)}">↩</td>`;
+      else h += `<td class="${base}"></td>`;
+    });
+    h += `</tr>`;
+  });
+  const total=S.people.length;
+  h += `<tr class="sum"><th class="name">De vacaciones</th>${dates.map(d=>{
+      const n=Object.keys(ctx.onDay[d]||{}).length;
+      const a = total? n/total : 0;
+      return `<td class="${cls(d)}" style="${n?`background:rgba(240,136,62,${.15+.6*a})`:""}">${isBiz(d)||n?n:"–"}</td>`;}).join("")}</tr>`;
+  h += `<tr class="sum"><th class="name">Disponibles</th>${dates.map(d=>{
+      const n=Object.keys(ctx.onDay[d]||{}).length;
+      return `<td class="${cls(d)}">${isBiz(d)?total-n:"–"}</td>`;}).join("")}</tr>`;
+  h += `</tbody></table>`;
+  $("timeline").innerHTML = h;
+}
+
+function renderCalendar(ctx){
+  const dates = listDates(R.from,R.to).slice(0,400);
+  if(!dates.length){ $("calendar").innerHTML=""; return; }
+  const months=[]; dates.forEach(d=>{ const k=d.slice(0,7); if(!months.includes(k)) months.push(k); });
+  const total=S.people.length;
+  $("calendar").innerHTML = months.map(k=>{
+    const [y,m]=k.split("-").map(Number);
+    const first=new Date(y,m-1,1,12), nd=new Date(y,m,0,12).getDate();
+    const lead=(first.getDay()+6)%7; // semana empieza el lunes
+    let cells = ["L","M","M","J","V","S","D"].map(x=>`<div class="dh">${x}</div>`).join("");
+    for(let i=0;i<lead;i++) cells+=`<div class="c blank"></div>`;
+    for(let day=1;day<=nd;day++){
+      const d=`${y}-${pad(m)}-${pad(day)}`;
+      const ids=Object.keys(ctx.onDay[d]||{});
+      const inR = d>=R.from && d<=R.to;
+      const c = (isHol(d)?" hol":isWE(d)?" we":"")+(inR?"":" out")+(d===TODAY?" today":"");
+      const names = ids.map(id=>personById(id)).filter(Boolean);
+      cells += `<div class="c${c}" title="${fmt(d)}${isHol(d)?" — "+esc(S.holidays[d]):""}${names.length?"\nDe vacaciones: "+names.map(p=>esc(p.name)).join(", "):""}">
+        <span class="num" data-hol="${d}">${day}</span>${names.length?`<span class="cnt">${names.length}/${total}</span>`:""}
+        ${isHol(d)?`<span class="hn">${esc(S.holidays[d])}</span>`:""}
+        <div class="dots">${names.map(p=>`<i style="background:${p.color}" title="${esc(p.name)}"></i>`).join("")}</div></div>`;
+    }
+    return `<div class="month"><h3>${MES[m-1]} ${y}</h3><div class="cal">${cells}</div></div>`;
+  }).join("");
+}
+
+function renderVacTable(ctx){
+  const list = S.vacations.filter(v=>ctx.calcs[v.id]).sort((a,b)=>a.start<b.start?-1:1);
+  $("vacTable").innerHTML = list.length ? `<table class="data"><thead><tr><th>Persona</th><th>Inicio</th><th>Días hábiles</th><th>Finalización</th><th>Retorno</th><th>Notas</th><th></th></tr></thead><tbody>`+
+    list.map(v=>{ const c=ctx.calcs[v.id], p=personById(v.personId);
+      return `<tr><td><i class="dot" style="background:${p.color};margin-right:7px"></i>${esc(p.name)}</td>
+      <td>${fmt(c.first)}${c.first!==v.start?`<div class="sub" style="color:var(--muted);font-size:12px">cargado: ${fmt(v.start)}</div>`:""}</td>
+      <td>${v.days}</td><td>${fmt(c.end)}</td><td><b>${fmt(c.ret)}</b></td>
+      <td style="white-space:pre-wrap;min-width:140px;max-width:260px;font-size:13px">${esc(v.notes||"")}</td>
+      <td style="white-space:nowrap"><button class="icon" data-editv="${v.id}">Editar</button> <button class="icon danger" data-delv="${v.id}">Eliminar</button></td></tr>`; }).join("")+`</tbody></table>`
+    : `<div class="empty">Aún no hay vacaciones cargadas.</div>`;
+}
+
+/* ---------- Acciones ---------- */
+function colorFor(i){ return `hsl(${Math.round((i*137.5+215)%360)} 62% 46%)`; }
+function toggleHoliday(d){
+  if(isHol(d)){ if(confirm(`¿Quitar el feriado "${S.holidays[d]}" del ${fmt(d)}?`)){ delete S.holidays[d]; save(); renderAll(); } }
+  else { const n = prompt(`Nombre del feriado para el ${fmt(d)} (opcional):`, "Feriado"); if(n===null) return; S.holidays[d]=n.trim()||"Feriado"; save(); renderAll(); }
+}
+function resetVacForm(){ editingId=null; $("vStart").value=""; $("vNotes").value=""; $("vDays").value=10; renderVacForm(); }
+
+$("fPerson").addEventListener("submit",e=>{
+  e.preventDefault(); const name=$("pName").value.trim(); if(!name) return;
+  const dv=parseInt($("pDays").value,10);
+  S.people.push({id:uid(), name, ord:Date.now(), total:isNaN(dv)?null:Math.max(0,dv), color:colorFor(S.people.length)}); $("pName").value=""; save(); renderAll();
+});
+$("fVac").addEventListener("submit",e=>{
+  e.preventDefault(); if($("vSave").disabled) return;
+  const rec={id:editingId||uid(), personId:$("vPerson").value, start:$("vStart").value, days:parseInt($("vDays").value,10), notes:$("vNotes").value.trim()};
+  if(editingId){ const i=S.vacations.findIndex(v=>v.id===editingId); S.vacations[i]=rec; } else S.vacations.push(rec);
+  editingId=null; $("vStart").value=""; $("vNotes").value=""; save(); renderAll();
+  // llevar el período a las vacaciones recién cargadas si quedan fuera de vista
+  const c=calc(rec.start,rec.days); if(c && (c.end<R.from || c.first>R.to)){ R=monthRange(c.first); renderAll(); }
+});
+["vPerson","vStart","vDays"].forEach(id=>$(id).addEventListener("input",renderVacForm));
+$("vCancel").addEventListener("click",resetVacForm);
+$("fHol").addEventListener("submit",e=>{
+  e.preventDefault(); const d=$("hDate").value; if(!d) return;
+  S.holidays[d]=$("hName").value.trim()||"Feriado"; $("hDate").value=""; $("hName").value=""; save(); renderAll();
+});
+document.addEventListener("change",e=>{
+  const t=e.target.closest("[data-total]"); if(!t) return; const p=personById(t.dataset.total); if(!p) return;
+  const v=parseInt(t.value,10); p.total=isNaN(v)?null:Math.max(0,v); save(); renderAll();
+});
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-hol],[data-delh],[data-delp],[data-delv],[data-editv]"); if(!t) return;
+  if(t.dataset.hol) return toggleHoliday(t.dataset.hol);
+  if(t.dataset.delh){ delete S.holidays[t.dataset.delh]; save(); return renderAll(); }
+  if(t.dataset.delp){ const p=personById(t.dataset.delp); if(p && confirm(`¿Eliminar a ${p.name} y todas sus vacaciones?`)){ S.people=S.people.filter(x=>x.id!==p.id); S.vacations=S.vacations.filter(v=>v.personId!==p.id); save(); renderAll(); } return; }
+  if(t.dataset.delv){ if(confirm("¿Eliminar este período de vacaciones?")){ S.vacations=S.vacations.filter(v=>v.id!==t.dataset.delv); if(editingId===t.dataset.delv) editingId=null; save(); renderAll(); } return; }
+  if(t.dataset.editv){ const v=S.vacations.find(x=>x.id===t.dataset.editv); if(!v) return; editingId=v.id; $("vPerson").value=v.personId; $("vStart").value=v.start; $("vDays").value=v.days; $("vNotes").value=v.notes||""; renderVacForm(); $("fVac").scrollIntoView({behavior:"smooth",block:"center"}); }
+});
+
+/* período */
+function setRange(r){ R=r; renderAll(); }
+$("mPrev").onclick=()=>{ const d=toD(R.from); setRange(monthRange(toS(new Date(d.getFullYear(),d.getMonth()-1,1,12)))); };
+$("mNext").onclick=()=>{ const d=toD(R.from); setRange(monthRange(toS(new Date(d.getFullYear(),d.getMonth()+1,1,12)))); };
+$("mNow").onclick=()=>setRange(monthRange(TODAY));
+$("mYear").onclick=()=>{ const y=toD(R.from).getFullYear(); setRange({from:`${y}-01-01`,to:`${y}-12-31`}); };
+function rangeInput(){ let f=$("rFrom").value, t=$("rTo").value; if(!f||!t) return; if(t<f) [f,t]=[t,f]; setRange({from:f,to:t}); }
+$("rFrom").addEventListener("change",rangeInput); $("rTo").addEventListener("change",rangeInput);
+
+/* herramientas */
+$("btnExport").onclick=()=>{
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:"application/json"}));
+  a.download=`vacaciones-${TODAY}.json`; a.click(); URL.revokeObjectURL(a.href);
+};
+$("fileImport").addEventListener("change",e=>{
+  const f=e.target.files[0]; if(!f) return; const r=new FileReader();
+  r.onload=()=>{ try{ const j=JSON.parse(r.result); if(!Array.isArray(j.people)) throw 0;
+      if(confirm("Esto reemplazará los datos compartidos de TODO el equipo por los del archivo. ¿Continuar?")){ S={people:j.people.map((p,i)=>({...p,ord:p.ord??(Date.now()+i)})),vacations:j.vacations||[],holidays:j.holidays||{}}; editingId=null; save(); renderAll(); }
+    }catch(err){ alert("El archivo no tiene un formato válido."); } e.target.value=""; };
+  r.readAsText(f);
+});
+$("btnClear").onclick=()=>{ if(prompt("Se borrarán el personal, las vacaciones y los feriados de TODO el equipo.\nPara confirmar escribí BORRAR:")==="BORRAR"){ S={people:[],vacations:[],holidays:{}}; editingId=null; save(); renderAll(); } };
+
+/* ---------- PDF / impresión (A4, ajustado a una hoja) ---------- */
+function printView(kind){
+  if(!S.people.length){ alert("Agregá personal primero."); return; }
+  if(kind==="balance"||kind==="vacations") return printTable(kind);
+  const ctx=build(), dates=listDates(R.from,R.to).slice(0,400);
+  if(kind==="timeline" && dates.length>93 && !confirm(`El período tiene ${dates.length} días: la línea de tiempo quedará muy chica. Para una mejor lectura elegí hasta ~3 meses. ¿Generar igual?`)) return;
+  const nMonths=new Set(dates.map(d=>d.slice(0,7))).size;
+  const landscape = kind==="timeline" || nMonths>1;
+  const cols = nMonths<=1?1:nMonths<=4?2:nMonths<=9?3:4;
+  const onVac=new Set(); dates.forEach(d=>Object.keys(ctx.onDay[d]||{}).forEach(id=>onVac.add(id)));
+  const title = kind==="timeline" ? "Vacaciones del personal — Línea de tiempo" : "Vacaciones del personal — Calendario";
+  const hols = Object.keys(S.holidays).filter(d=>d>=R.from&&d<=R.to).sort().map(d=>`${pad(+d.slice(8))}/${pad(+d.slice(5,7))} ${esc(S.holidays[d])}`);
+  const root=$("printRoot");
+  const body = kind==="timeline" ? $("timeline").innerHTML
+    : `<div class="months" style="grid-template-columns:repeat(${cols},1fr)">${$("calendar").innerHTML}</div>`;
+  const calW = cols*330+(cols-1)*16;
+  root.innerHTML = `<div class="ph" id="pHead"><h1>${title}</h1>
+    <div class="meta">Período: ${fmt(R.from)} al ${fmt(R.to)} · ${onVac.size} de ${S.people.length} personas con vacaciones en el período · Impreso el ${fmt(TODAY)}</div>
+    ${hols.length?`<div class="meta">Feriados: ${hols.join(" · ")}</div>`:""}
+    ${kind==="calendar"?`<div class="pl">${S.people.map(p=>`<span><i class="dot" style="background:${p.color}"></i>${esc(p.name)}</span>`).join("")}</div>`:""}</div>
+    <div class="pwrap" id="pWrap"><div class="pcontent" id="pContent" ${kind==="calendar"?`style="width:${calW}px"`:""}>${body}</div></div>`;
+  let ps=$("pageStyle"); if(!ps){ ps=document.createElement("style"); ps.id="pageStyle"; document.head.appendChild(ps); }
+  ps.textContent=`@page{size:A4 ${landscape?"landscape":"portrait"};margin:10mm}`;
+  document.body.classList.add("printing");
+  const pxW=Math.floor(((landscape?297:210)-20)*96/25.4), pxH=Math.floor(((landscape?210:297)-20)*96/25.4)-8;
+  root.style.width=pxW+"px";
+  const c=$("pContent"), w=c.scrollWidth, h=c.scrollHeight;
+  const availH=pxH-$("pHead").offsetHeight-6;
+  const cap = kind==="calendar"?2:1.5;
+  let s=Math.min(pxW/w, availH/h);
+  if(s<0.5) s=pxW/w;           // demasiado contenido: ajusta al ancho y sigue en más hojas
+  s=Math.min(s,cap);
+  c.style.transform=`scale(${s})`;
+  const wrap=$("pWrap"); wrap.style.width=Math.ceil(w*s)+"px"; wrap.style.height=Math.ceil(h*s)+"px";
+  setTimeout(()=>window.print(),150);
+}
+/* Listados (tabla) en A4 vertical: se ajusta al ancho y, si es largo, sigue en más hojas */
+function printTable(kind){
+  const ctx=build(), n=S.vacations.filter(v=>ctx.calcs[v.id]).length;
+  if(kind==="vacations" && !n){ alert("No hay vacaciones cargadas."); return; }
+  const tmp=document.createElement("div"); tmp.innerHTML=$(kind==="balance"?"balanceTable":"vacTable").innerHTML;
+  if(kind==="vacations"){ tmp.querySelectorAll("tr").forEach(tr=>tr.lastElementChild&&tr.lastElementChild.remove()); }
+  const title = kind==="balance" ? "Resumen del personal — días de vacaciones disponibles" : "Vacaciones cargadas";
+  const meta = kind==="balance" ? `${S.people.length} personas · Impreso el ${fmt(TODAY)}` : `${n} períodos de vacaciones · Impreso el ${fmt(TODAY)}`;
+  const root=$("printRoot");
+  root.innerHTML=`<div class="ph" id="pHead"><h1>${title}</h1><div class="meta">${meta}</div></div><div class="pwrap" id="pWrap"><div class="pcontent" id="pContent" style="width:720px">${tmp.innerHTML}</div></div>`;
+  let ps=$("pageStyle"); if(!ps){ ps=document.createElement("style"); ps.id="pageStyle"; document.head.appendChild(ps); }
+  ps.textContent="@page{size:A4 portrait;margin:10mm}";
+  document.body.classList.add("printing");
+  const pxW=Math.floor(190*96/25.4); root.style.width=pxW+"px";
+  const c=$("pContent"), w=c.scrollWidth, h=c.scrollHeight, sc=Math.min(pxW/w,1);
+  c.style.transform=`scale(${sc})`;
+  const wrap=$("pWrap"); wrap.style.width=Math.ceil(w*sc)+"px"; wrap.style.height=Math.ceil(h*sc)+"px";
+  setTimeout(()=>window.print(),150);
+}
+function endPrint(){ document.body.classList.remove("printing"); const r=$("printRoot"); r.innerHTML=""; r.style.width=""; }
+window.addEventListener("afterprint",endPrint);
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-print]"); if(b) printView(b.dataset.print); });
+
+/* ---------- Excel (.xlsx) generado sin librerías ---------- */
+function hslHex(c){
+  const m=String(c).match(/hsl\((\d+)\s+(\d+)%\s+(\d+)%\)/); if(!m) return "4C7CF0";
+  const h=+m[1], s=+m[2]/100, l=+m[3]/100, a=s*Math.min(l,1-l);
+  const f=n=>{ const k=(n+h/30)%12; return l-a*Math.max(-1,Math.min(k-3,Math.min(9-k,1))); };
+  return [f(0),f(8),f(4)].map(x=>Math.round(x*255).toString(16).padStart(2,"0")).join("").toUpperCase();
+}
+function tint(hex,p){ return [0,2,4].map(i=>{ const x=parseInt(hex.substr(i,2),16); return Math.round(x+(255-x)*(1-p)).toString(16).padStart(2,"0"); }).join("").toUpperCase(); }
+const colL=n=>{ let s=""; n++; while(n>0){ const m=(n-1)%26; s=String.fromCharCode(65+m)+s; n=Math.floor((n-1)/26); } return s; };
+const serial=s=>Math.round((toD(s)-new Date(1899,11,30,12))/864e5);
+
+function xlStyles(){
+  const fills=['<fill><patternFill patternType="none"/></fill>','<fill><patternFill patternType="gray125"/></fill>'], fillIdx={}, xfs=[], xfIdx={};
+  const fill=hex=>{ if(!hex) return 0; if(!(hex in fillIdx)){ fillIdx[hex]=fills.length; fills.push(`<fill><patternFill patternType="solid"><fgColor rgb="FF${hex}"/><bgColor indexed="64"/></patternFill></fill>`); } return fillIdx[hex]; };
+  const s=(o={})=>{ const k=JSON.stringify(o); if(!(k in xfIdx)){ xfIdx[k]=xfs.length;
+    xfs.push(`<xf numFmtId="${o.date?164:0}" fontId="${o.font||0}" fillId="${fill(o.fill)}" borderId="${o.border?1:0}" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="${o.h||"general"}" vertical="center"/></xf>`); } return xfIdx[k]; };
+  s({});
+  const xml=()=>`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<numFmts count="1"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/></numFmts>
+<fonts count="4"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font></fonts>
+<fills count="${fills.length}">${fills.join("")}</fills>
+<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFD0D4DE"/></left><right style="thin"><color rgb="FFD0D4DE"/></right><top style="thin"><color rgb="FFD0D4DE"/></top><bottom style="thin"><color rgb="FFD0D4DE"/></bottom><diagonal/></border></borders>
+<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+<cellXfs count="${xfs.length}">${xfs.join("")}</cellXfs>
+<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  return {s,xml};
+}
+
+function sheetXml(rows,o={}){
+  let x='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">';
+  if(o.freeze){ const fx=o.freeze.x||0, fy=o.freeze.y||0;
+    x+=`<sheetViews><sheetView workbookViewId="0"><pane ${fx?`xSplit="${fx}" `:""}${fy?`ySplit="${fy}" `:""}topLeftCell="${colL(fx)}${fy+1}" activePane="${fx&&fy?"bottomRight":fx?"topRight":"bottomLeft"}" state="frozen"/></sheetView></sheetViews>`; }
+  if(o.cols) x+="<cols>"+o.cols.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join("")+"</cols>";
+  x+="<sheetData>";
+  rows.forEach((r,ri)=>{ x+=`<row r="${ri+1}">`; r.forEach((c,ci)=>{
+    if(c==null) return; const [v,st]=Array.isArray(c)?c:[c,0]; const ref=colL(ci)+(ri+1);
+    if(v===""||v==null) x+=`<c r="${ref}" s="${st}"/>`;
+    else if(typeof v==="number") x+=`<c r="${ref}" s="${st}"><v>${v}</v></c>`;
+    else x+=`<c r="${ref}" s="${st}" t="inlineStr"><is><t xml:space="preserve">${esc(v)}</t></is></c>`;
+  }); x+="</row>"; });
+  x+="</sheetData>";
+  if(o.merges&&o.merges.length) x+=`<mergeCells count="${o.merges.length}">`+o.merges.map(m=>`<mergeCell ref="${m}"/>`).join("")+"</mergeCells>";
+  return x+"</worksheet>";
+}
+
+const crcT=(()=>{ const t=[]; for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c=c&1?0xEDB88320^(c>>>1):c>>>1; t[n]=c>>>0; } return t; })();
+function crc32(b){ let c=0xFFFFFFFF; for(let i=0;i<b.length;i++) c=crcT[(c^b[i])&255]^(c>>>8); return (c^0xFFFFFFFF)>>>0; }
+function zipFiles(files){
+  const enc=new TextEncoder(), parts=[], central=[]; let off=0;
+  const n=new Date(), dt=(n.getHours()<<11)|(n.getMinutes()<<5)|(n.getSeconds()>>1), dd=((n.getFullYear()-1980)<<9)|((n.getMonth()+1)<<5)|n.getDate();
+  files.forEach(f=>{
+    const nm=enc.encode(f.name), data=enc.encode(f.data), crc=crc32(data), sz=data.length;
+    const lh=new DataView(new ArrayBuffer(30));
+    lh.setUint32(0,0x04034b50,true); lh.setUint16(4,20,true); lh.setUint16(6,0x0800,true); lh.setUint16(8,0,true); lh.setUint16(10,dt,true); lh.setUint16(12,dd,true);
+    lh.setUint32(14,crc,true); lh.setUint32(18,sz,true); lh.setUint32(22,sz,true); lh.setUint16(26,nm.length,true); lh.setUint16(28,0,true);
+    parts.push(new Uint8Array(lh.buffer),nm,data);
+    const ch=new DataView(new ArrayBuffer(46));
+    ch.setUint32(0,0x02014b50,true); ch.setUint16(4,20,true); ch.setUint16(6,20,true); ch.setUint16(8,0x0800,true); ch.setUint16(10,0,true); ch.setUint16(12,dt,true); ch.setUint16(14,dd,true);
+    ch.setUint32(16,crc,true); ch.setUint32(20,sz,true); ch.setUint32(24,sz,true); ch.setUint16(28,nm.length,true); ch.setUint32(42,off,true);
+    central.push(new Uint8Array(ch.buffer),nm);
+    off+=30+nm.length+sz;
+  });
+  const csz=central.reduce((a,b)=>a+b.length,0), end=new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true); end.setUint16(8,files.length,true); end.setUint16(10,files.length,true); end.setUint32(12,csz,true); end.setUint32(16,off,true);
+  return new Blob([...parts,...central,new Uint8Array(end.buffer)],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+}
+
+function buildXlsx(){
+  const ctx=build(), dates=listDates(R.from,R.to).slice(0,400), total=S.people.length, X=xlStyles();
+  const st={
+    title:X.s({font:3}), bold:X.s({font:1}), th:X.s({font:1,fill:"E8ECFA",border:1,h:"center"}), thL:X.s({font:1,fill:"E8ECFA",border:1}),
+    txt:X.s({border:1}), num:X.s({border:1,h:"center"}), date:X.s({border:1,date:1,h:"center"}), plain:X.s({})
+  };
+  const pcol={}; S.people.forEach(p=>pcol[p.id]=hslHex(p.color));
+
+  /* Resumen del período */
+  const days={}; S.people.forEach(p=>days[p.id]=0); let peak=0, peakDate=null;
+  dates.forEach(d=>{ const ids=Object.keys(ctx.onDay[d]||{}); ids.forEach(id=>{ if(id in days) days[id]++; }); if(ids.length>peak){ peak=ids.length; peakDate=d; } });
+  const nVac=S.people.filter(p=>days[p.id]>0).length;
+  const resumen=[
+    [["Vacaciones del personal — Resumen del período",st.title]],
+    [],
+    [["Desde",st.thL],[serial(R.from),st.date]],
+    [["Hasta",st.thL],[serial(R.to),st.date]],
+    [["Personas en total",st.thL],[total,st.num]],
+    [["De vacaciones en el período",st.thL],[nVac,st.num]],
+    [["Sin vacaciones en el período",st.thL],[total-nVac,st.num]],
+    [["Máximo de ausentes el mismo día",st.thL],[peak,st.num],peakDate?[serial(peakDate),st.date]:null],
+    [],
+    [["Persona",st.thL],["Días hábiles de vacaciones en el período",st.th],["Estado",st.th]],
+    ...S.people.map(p=>[[p.name,st.txt],[days[p.id],st.num],[days[p.id]>0?"De vacaciones":"Sin vacaciones",X.s({border:1,h:"center",fill:days[p.id]>0?"FBD9BC":"CDEFDD"})]])
+  ];
+
+  /* Línea de tiempo */
+  const hdrFill=d=>isHol(d)?"F9D4AE":isWE(d)?"E4E7EF":"FAFBFD";
+  const r1=[["Persona",st.thL]], r2=[["",st.thL]], r3=[["",st.thL]], merges=["A1:A3"];
+  let col=1; const groups=[]; dates.forEach(d=>{ const k=d.slice(0,7), g=groups[groups.length-1]; if(g&&g.k===k) g.n++; else groups.push({k,n:1}); });
+  groups.forEach(g=>{ const [y,m]=g.k.split("-"); r1.push([`${MES[+m-1]} ${y}`,st.thL]); for(let i=1;i<g.n;i++) r1.push(["",st.thL]); if(g.n>1) merges.push(`${colL(col)}1:${colL(col+g.n-1)}1`); col+=g.n; });
+  r1.push(["Días en el período",st.th]); merges.push(`${colL(dates.length+1)}1:${colL(dates.length+1)}3`);
+  dates.forEach(d=>{ const f=hdrFill(d); r2.push([+d.slice(8),X.s({font:1,fill:f,border:1,h:"center"})]); r3.push([DOWL[toD(d).getDay()],X.s({fill:f,border:1,h:"center"})]); });
+  r2.push(["",st.th]); r3.push(["",st.th]);
+  const tl=[r1,r2,r3];
+  S.people.forEach(p=>{
+    const row=[[p.name,st.txt]];
+    dates.forEach(d=>{
+      const t=ctx.cell[p.id][d], base=isHol(d)?"FDE5CC":isWE(d)?"ECEEF4":null;
+      if(t==="v") row.push(["V",X.s({font:2,fill:pcol[p.id],border:1,h:"center"})]);
+      else if(t==="s") row.push(["",X.s({fill:tint(pcol[p.id],.3),border:1})]);
+      else if(t==="r") row.push(["↩",X.s({fill:base,border:1,h:"center"})]);
+      else row.push(["",X.s({fill:base,border:1})]);
+    });
+    row.push([days[p.id],st.num]); tl.push(row);
+  });
+  const sumV=[["De vacaciones",X.s({font:1,border:1,fill:"FAFBFD"})]], sumF=[["Disponibles",X.s({font:1,border:1,fill:"FAFBFD"})]];
+  dates.forEach(d=>{ const n=Object.keys(ctx.onDay[d]||{}).length;
+    sumV.push([n||(isBiz(d)?0:"–"),X.s({font:1,border:1,h:"center",fill:n?"FBD9BC":"FAFBFD"})]);
+    sumF.push([isBiz(d)?total-n:"–",X.s({font:1,border:1,h:"center",fill:"FAFBFD"})]); });
+  tl.push([],sumV,sumF);
+  const tlCols=[26,...dates.map(()=>4.3),14];
+
+  /* Vacaciones cargadas */
+  const list=S.vacations.filter(v=>ctx.calcs[v.id]).sort((a,b)=>a.start<b.start?-1:1);
+  const vac=[[["Persona",st.thL],["Inicio cargado",st.th],["Primer día hábil",st.th],["Días hábiles",st.th],["Finalización",st.th],["Día de retorno",st.th],["Notas",st.thL]],
+    ...list.map(v=>{ const c=ctx.calcs[v.id], p=personById(v.personId); return [[p.name,X.s({border:1,fill:tint(pcol[p.id],.3)})],[serial(v.start),st.date],[serial(c.first),st.date],[+v.days,st.num],[serial(c.end),st.date],[serial(c.ret),X.s({font:1,border:1,date:1,h:"center"})],[v.notes||"",st.txt]]; })];
+
+  /* Saldo de días */
+  let sT=0,sU=0,sD=0;
+  const saldo=[[["Persona",st.thL],["Días que le corresponden",st.th],["Días tomados",st.th],["Días disponibles",st.th]],
+    ...S.people.map(p=>{ const t=totalOf(p), u=usedBy(p.id), r=t==null?null:t-u; if(t!=null){sT+=t;sD+=r;} sU+=u;
+      return [[p.name,X.s({border:1,fill:tint(pcol[p.id],.3)})],[t==null?"—":t,st.num],[u,st.num],[r==null?"—":r,X.s({font:1,border:1,h:"center",fill:r!=null&&r<0?"F5C6C0":r===0?"ECEEF4":"CDEFDD"})]]; }),
+    [["Total",X.s({font:1,border:1,fill:"E8ECFA"})],[sT,X.s({font:1,border:1,h:"center",fill:"E8ECFA"})],[sU,X.s({font:1,border:1,h:"center",fill:"E8ECFA"})],[sD,X.s({font:1,border:1,h:"center",fill:"E8ECFA"})]]];
+
+  /* Feriados */
+  const hk=Object.keys(S.holidays).sort();
+  const hol=[[["Fecha",st.th],["Día",st.th],["Nombre",st.thL]], ...hk.map(k=>[[serial(k),st.date],[DOW[toD(k).getDay()],st.num],[S.holidays[k],st.txt]])];
+
+  const sheets=[
+    ["Resumen",sheetXml(resumen,{cols:[34,22,16]})],
+    ["Saldo de días",sheetXml(saldo,{cols:[28,24,16,18],freeze:{y:1}})],
+    ["Línea de tiempo",sheetXml(tl,{cols:tlCols,freeze:{x:1,y:3},merges})],
+    ["Vacaciones",sheetXml(vac,{cols:[26,16,16,14,16,16,50],freeze:{y:1}})],
+    ["Feriados",sheetXml(hol,{cols:[14,8,34],freeze:{y:1}})]
+  ];
+  const files=[
+    {name:"[Content_Types].xml",data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}</Types>`},
+    {name:"_rels/.rels",data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`},
+    {name:"xl/workbook.xml",data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map((s,i)=>`<sheet name="${s[0]}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join("")}</sheets></workbook>`},
+    {name:"xl/_rels/workbook.xml.rels",data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join("")}<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`},
+    ...sheets.map((s,i)=>({name:`xl/worksheets/sheet${i+1}.xml`,data:s[1]})),
+    {name:"xl/styles.xml",data:X.xml()}
+  ];
+  return zipFiles(files);
+}
+function exportExcel(){
+  if(!S.people.length){ alert("Agregá personal primero."); return; }
+  const a=document.createElement("a"); a.href=URL.createObjectURL(buildXlsx()); a.download=`vacaciones-${R.from}_a_${R.to}.xlsx`; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+document.addEventListener("click",e=>{ if(e.target.closest("[data-excel]")) exportExcel(); });
+
+/* ---------- Pestañas ---------- */
+const TABS=["personal","feriados","periodo","timeline","calendario"];
+function showTab(t){
+  if(!TABS.includes(t)) t="personal";
+  document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id==="tab-"+t));
+  document.querySelectorAll("nav.tabs [data-tab]").forEach(b=>{ const on=b.dataset.tab===t; b.classList.toggle("on",on); b.setAttribute("aria-selected",on); });
+  try{ localStorage.setItem("vacaciones_tab",t); }catch(e){}
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-tab],[data-gotab]"); if(b){ showTab(b.dataset.tab||b.dataset.gotab); window.scrollTo(0,0); return; }
+  const m=e.target.closest("[data-mnav]"); if(m) $(m.dataset.mnav==="prev"?"mPrev":"mNext").click();
+});
+
+$("vDays").value=10;
+renderAll();
+try{ showTab(localStorage.getItem("vacaciones_tab")); }catch(e){ showTab("personal"); }
+
+/* ================= Acceso con Google + sincronización con Firestore ================= */
+let app, auth, db;
+let lastSynced = {};                 // lo último que sabemos que está en la nube (clave -> JSON)
+let remote = {personas:[], vacaciones:[], feriados:[]};
+let loaded = {personas:false, vacaciones:false, feriados:false};
+let unsubs = [], syncTimer = null, syncPending = false, syncing = false, deferApply = false, listenFailed = false;
+
+const flat = st => { const m={};
+  st.people.forEach(p=>m["personas/"+p.id]=JSON.stringify(p));
+  st.vacations.forEach(v=>m["vacaciones/"+v.id]=JSON.stringify(v));
+  Object.keys(st.holidays).forEach(d=>m["feriados/"+d]=JSON.stringify({name:st.holidays[d]}));
+  return m; };
+
+function setStatus(t,bad){ const e=$("syncStatus"); e.textContent=t; e.style.color=bad?"var(--warn)":""; }
+function showAuth(msg,{login=false,logout=false}={}){ $("auth").hidden=false; $("authMsg").textContent=msg; $("btnLogin").hidden=!login; $("btnLogout2").hidden=!logout; }
+
+function queueSync(){ if(!db) return; syncPending=true; setStatus("Guardando…"); clearTimeout(syncTimer); syncTimer=setTimeout(doSync,200); }
+async function doSync(){
+  if(syncing){ return; }
+  syncing=true; syncPending=false;
+  try{
+    const cur=flat(S), ops=[];
+    for(const k in cur) if(lastSynced[k]!==cur[k]) ops.push(["set",k,cur[k]]);
+    for(const k in lastSynced) if(!(k in cur)) ops.push(["del",k]);
+    for(let i=0;i<ops.length;i+=400){
+      const b=writeBatch(db);
+      ops.slice(i,i+400).forEach(([t,k,json])=>{ const [c,id]=k.split("/"); const ref=doc(db,c,id); if(t==="set") b.set(ref,JSON.parse(json)); else b.delete(ref); });
+      await b.commit();
+    }
+    lastSynced=cur; setStatus("✓ Guardado");
+  }catch(e){
+    console.error(e); setStatus("Error al guardar",true);
+    alert("No se pudieron guardar los cambios ("+(e.code||e.message)+"). Se vuelve a mostrar lo que hay guardado.");
+    deferApply=true;
+  }finally{
+    syncing=false;
+    if(syncPending) queueSync();
+    else if(deferApply){ deferApply=false; applyRemote(); }
+  }
+}
+
+function applyRemote(){
+  if(syncing||syncPending){ deferApply=true; return; }   // no pisar cambios locales que se están enviando
+  S.people = remote.personas.slice().sort((a,b)=>(a.ord||0)-(b.ord||0)||String(a.name).localeCompare(String(b.name)));
+  S.vacations = remote.vacaciones.slice();
+  S.holidays = {}; remote.feriados.forEach(h=>{ S.holidays[h.id]=h.name||"Feriado"; });
+  lastSynced = flat(S);
+  $("auth").hidden = true; setStatus("");
+  renderAll();
+}
+
+function stopListening(){ unsubs.forEach(u=>u()); unsubs=[]; loaded={personas:false,vacaciones:false,feriados:false}; remote={personas:[],vacaciones:[],feriados:[]}; listenFailed=false; }
+function listen(){
+  ["personas","vacaciones","feriados"].forEach(c=>{
+    unsubs.push(onSnapshot(collection(db,c), snap=>{
+      remote[c]=snap.docs.map(d=>({id:d.id,...d.data()})); loaded[c]=true;
+      if(loaded.personas&&loaded.vacaciones&&loaded.feriados) applyRemote();
+    }, err=>{
+      if(listenFailed) return; listenFailed=true; stopListening(); listenFailed=true;
+      const mail=auth.currentUser?auth.currentUser.email:"";
+      if(err.code==="permission-denied") showAuth(`La cuenta ${mail} no está autorizada para usar esta aplicación.\nPedile acceso a la persona que la administra.`,{logout:true});
+      else showAuth("No se pudo conectar con la base de datos ("+(err.code||err.message)+").",{logout:true});
+    }));
+  });
+}
+
+async function login(){
+  const provider=new GoogleAuthProvider(); provider.setCustomParameters({prompt:"select_account"});
+  try{ await signInWithPopup(auth,provider); }
+  catch(e){
+    if(e.code==="auth/popup-blocked"||e.code==="auth/operation-not-supported-in-this-environment"){ await signInWithRedirect(auth,provider); return; }
+    if(e.code==="auth/popup-closed-by-user"||e.code==="auth/cancelled-popup-request") return;
+    $("authMsg").textContent="No se pudo ingresar: "+(e.code||e.message);
+  }
+}
+const logout = () => signOut(auth);
+$("btnLogin").onclick=login; $("btnLogout").onclick=logout; $("btnLogout2").onclick=logout;
+
+const configOk = firebaseConfig && firebaseConfig.apiKey && !String(firebaseConfig.apiKey).startsWith("PEGAR");
+if(!configOk){
+  showAuth("Falta configurar Firebase.\nCompletá el archivo firebase-config.js con los datos de tu proyecto (ver README.md).");
+}else{
+  app=initializeApp(firebaseConfig); auth=getAuth(app); db=getFirestore(app);
+  showAuth("Cargando…");
+  onAuthStateChanged(auth,user=>{
+    stopListening(); clearTimeout(syncTimer); syncPending=false;
+    S={people:[],vacations:[],holidays:{}}; lastSynced={}; editingId=null; renderAll();
+    if(!user){ $("userEmail").textContent=""; showAuth("Ingresá con tu cuenta de Google para ver y cargar las vacaciones.",{login:true}); return; }
+    $("userEmail").textContent=user.email; showAuth("Cargando datos…"); listen();
+  });
+}
+</script>
+</body>
+</html>
